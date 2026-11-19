@@ -9,67 +9,107 @@
     <link rel="manifest" href="/deadline-radar/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/deadline-radar/favicon.png" />
     <link rel="apple-touch-icon" href="/deadline-radar/apple-touch-icon.png" />
+    <!-- Linked here so the offline copy (public/sw.js) saves the café sound too. -->
+    <link rel="prefetch" href="/deadline-radar/sounds/cafe.m4a" />
     <meta name="apple-mobile-web-app-title" content="Deadline Radar" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-BzayVWiO.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-Rc7FYcEg.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-GcsZeQQJ.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CdpxdPDL.css">
   </head>
   <body>
-    <div id="focus-bar" class="focus-bar" hidden>
-      <div class="focus-text">
-        <strong id="focus-phase"></strong>
-        <span id="focus-name"></span>
-      </div>
-      <span id="focus-clock" class="focus-clock" role="timer"></span>
-      <button id="focus-fullscreen" type="button" data-i18n="focusFullScreen">Full screen</button>
-      <button id="focus-pause" type="button"></button>
-      <button id="focus-stop" type="button" data-i18n="focusStop">Stop</button>
-    </div>
+    <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
+    <button
+      id="focus-bubble"
+      type="button"
+      class="focus-bubble"
+      aria-label="Focus mode"
+      data-i18n-label="focusBubbleOpen"
+    >
+      <svg class="bubble-ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="bubble-track" cx="24" cy="24" r="21" />
+        <circle id="focus-bubble-progress" class="bubble-progress" cx="24" cy="24" r="21" />
+      </svg>
+      <span class="bubble-icon" aria-hidden="true">⏳</span>
+      <span id="focus-bubble-clock" class="bubble-clock"></span>
+    </button>
     <div id="focus-mode" class="focus-mode" role="dialog" aria-modal="true" aria-labelledby="focus-mode-title" hidden>
-      <div class="focus-mode-top">
-        <h2 id="focus-mode-title" data-i18n="focusModeTitle">Focus mode</h2>
-        <button
-          id="focus-mode-close"
-          type="button"
-          class="icon-button"
-          aria-label="Leave full screen (the timer keeps going)"
-          data-i18n-label="focusModeClose"
-        >
-          ✕
-        </button>
-      </div>
-      <div id="focus-setup" class="focus-setup">
-        <label>
-          <span data-i18n="focusModeWhat">What are you working on?</span>
-          <select id="focus-assignment"></select>
-        </label>
-        <p id="focus-length-label" class="focus-label" data-i18n="focusModeLength">How long?</p>
-        <div id="focus-lengths" class="free-time-choices" role="group" aria-labelledby="focus-length-label"></div>
-        <button id="focus-mode-start" type="button" class="focus-start" data-i18n="focusModeStart">Start</button>
-      </div>
-      <div id="focus-running" class="focus-running" hidden>
-        <p id="focus-mode-phase" class="focus-mode-phase"></p>
-        <div class="focus-ring">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring-track" cx="60" cy="60" r="54" />
-            <circle id="focus-ring-progress" class="ring-progress" cx="60" cy="60" r="54" />
-          </svg>
-          <span id="focus-mode-clock" class="focus-mode-clock" role="timer"></span>
+      <!-- Laid out sideways; on a phone held upright it's turned a quarter, so turning the phone reads it. -->
+      <div class="focus-stage">
+        <div class="focus-mode-top">
+          <h2 id="focus-mode-title" data-i18n="focusModeTitle">Focus mode</h2>
+          <p id="focus-mode-status" class="status" role="status"></p>
+          <button
+            id="focus-mode-close"
+            type="button"
+            class="icon-button"
+            aria-label="Leave full screen (the timer keeps going)"
+            data-i18n-label="focusModeClose"
+          >
+            ✕
+          </button>
         </div>
-        <p id="focus-mode-name" class="focus-mode-name"></p>
-        <p id="focus-mode-step" class="focus-mode-step" hidden></p>
-        <div class="focus-mode-actions">
-          <button id="focus-mode-pause" type="button"></button>
-          <button id="focus-mode-stop" type="button" data-i18n="focusStop">Stop</button>
+        <div id="focus-setup" class="focus-panels">
+          <div class="focus-panel">
+            <p id="focus-work-label" class="focus-label" data-i18n="focusModeWhat">What are you working on?</p>
+            <div id="focus-work" class="focus-work" role="group" aria-labelledby="focus-work-label"></div>
+          </div>
+          <div class="focus-panel">
+            <p id="focus-length-label" class="focus-label" data-i18n="focusModeLength">How long?</p>
+            <div id="focus-lengths" class="focus-chips" role="group" aria-labelledby="focus-length-label"></div>
+            <p id="focus-setup-sound-label" class="focus-label" data-i18n="focusSound">Background sound</p>
+            <div
+              id="focus-setup-sounds"
+              class="focus-chips"
+              role="group"
+              aria-labelledby="focus-setup-sound-label"
+            ></div>
+            <button id="focus-mode-start" type="button" class="focus-start" data-i18n="focusModeStart">Start</button>
+          </div>
         </div>
-      </div>
-      <p id="focus-mode-status" class="status" role="status"></p>
-      <div class="focus-extras">
-        <p id="focus-sound-label" class="focus-label" data-i18n="focusSound">Background sound</p>
-        <div id="focus-sounds" class="free-time-choices" role="group" aria-labelledby="focus-sound-label"></div>
-        <p id="wake-status" class="status"></p>
+        <div id="focus-running" class="focus-panels" hidden>
+          <div class="focus-panel focus-clock-panel">
+            <div class="focus-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="54" />
+                <circle id="focus-ring-progress" class="ring-progress" cx="60" cy="60" r="54" />
+              </svg>
+              <span id="focus-mode-clock" class="focus-mode-clock" role="timer"></span>
+            </div>
+            <div class="focus-mode-actions">
+              <button id="focus-mode-pause" type="button"></button>
+              <button id="focus-skip-break" type="button" data-i18n="focusSkipBreak" hidden>Skip break</button>
+              <button id="focus-mode-stop" type="button" data-i18n="focusStop">Stop</button>
+            </div>
+          </div>
+          <div class="focus-panel">
+            <p id="focus-mode-phase" class="focus-mode-phase"></p>
+            <p id="focus-mode-name" class="focus-mode-name"></p>
+            <p id="focus-today" class="focus-today"></p>
+            <p id="focus-break-hint" class="focus-break-hint" data-i18n="focusBreakHint" hidden>
+              Breathe in as the circle grows, out as it shrinks.
+            </p>
+            <p id="focus-mode-step" class="focus-mode-step" hidden></p>
+            <ul id="focus-steps" class="focus-steps" hidden></ul>
+            <p id="focus-sound-label" class="focus-label" data-i18n="focusSound">Background sound</p>
+            <div id="focus-sounds" class="focus-chips" role="group" aria-labelledby="focus-sound-label"></div>
+          </div>
+        </div>
+        <div id="focus-done" class="focus-done" hidden>
+          <p class="focus-done-mark" aria-hidden="true">✓</p>
+          <h3 id="focus-done-title" class="focus-done-title"></h3>
+          <p id="focus-done-today" class="focus-today"></p>
+          <div class="focus-mode-actions">
+            <button id="focus-again" type="button" class="focus-start" data-i18n="focusAgain">Another round</button>
+            <button id="focus-finish-work" type="button" data-i18n="focusFinishWork">Mark this work done</button>
+            <button id="focus-done-close" type="button" data-i18n="focusDoneClose">Close</button>
+          </div>
+        </div>
+        <p id="focus-sound-note" class="focus-note" data-i18n="focusSoundNote">
+          Sound plays even with the silent switch on, and pauses other music on the phone.
+        </p>
+        <p id="wake-status" class="focus-note"></p>
       </div>
     </div>
     <main>
@@ -845,10 +885,6 @@
         </div>
         <ol id="week-grid" class="week-grid"></ol>
       </section>
-
-      <button id="open-focus-mode" type="button" class="secondary open-focus-mode" data-i18n="focusModeOpen">
-        ⏱ Focus mode
-      </button>
 
       <section id="today-plan" class="free-time today-plan" aria-labelledby="today-plan-title" hidden>
         <p id="today-plan-title" class="free-time-label"></p>
