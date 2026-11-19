@@ -13,10 +13,65 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-Cnb8oygl.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CAUtREkQ.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-BzayVWiO.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-Rc7FYcEg.css">
   </head>
   <body>
+    <div id="focus-bar" class="focus-bar" hidden>
+      <div class="focus-text">
+        <strong id="focus-phase"></strong>
+        <span id="focus-name"></span>
+      </div>
+      <span id="focus-clock" class="focus-clock" role="timer"></span>
+      <button id="focus-fullscreen" type="button" data-i18n="focusFullScreen">Full screen</button>
+      <button id="focus-pause" type="button"></button>
+      <button id="focus-stop" type="button" data-i18n="focusStop">Stop</button>
+    </div>
+    <div id="focus-mode" class="focus-mode" role="dialog" aria-modal="true" aria-labelledby="focus-mode-title" hidden>
+      <div class="focus-mode-top">
+        <h2 id="focus-mode-title" data-i18n="focusModeTitle">Focus mode</h2>
+        <button
+          id="focus-mode-close"
+          type="button"
+          class="icon-button"
+          aria-label="Leave full screen (the timer keeps going)"
+          data-i18n-label="focusModeClose"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="focus-setup" class="focus-setup">
+        <label>
+          <span data-i18n="focusModeWhat">What are you working on?</span>
+          <select id="focus-assignment"></select>
+        </label>
+        <p id="focus-length-label" class="focus-label" data-i18n="focusModeLength">How long?</p>
+        <div id="focus-lengths" class="free-time-choices" role="group" aria-labelledby="focus-length-label"></div>
+        <button id="focus-mode-start" type="button" class="focus-start" data-i18n="focusModeStart">Start</button>
+      </div>
+      <div id="focus-running" class="focus-running" hidden>
+        <p id="focus-mode-phase" class="focus-mode-phase"></p>
+        <div class="focus-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="54" />
+            <circle id="focus-ring-progress" class="ring-progress" cx="60" cy="60" r="54" />
+          </svg>
+          <span id="focus-mode-clock" class="focus-mode-clock" role="timer"></span>
+        </div>
+        <p id="focus-mode-name" class="focus-mode-name"></p>
+        <p id="focus-mode-step" class="focus-mode-step" hidden></p>
+        <div class="focus-mode-actions">
+          <button id="focus-mode-pause" type="button"></button>
+          <button id="focus-mode-stop" type="button" data-i18n="focusStop">Stop</button>
+        </div>
+      </div>
+      <p id="focus-mode-status" class="status" role="status"></p>
+      <div class="focus-extras">
+        <p id="focus-sound-label" class="focus-label" data-i18n="focusSound">Background sound</p>
+        <div id="focus-sounds" class="free-time-choices" role="group" aria-labelledby="focus-sound-label"></div>
+        <p id="wake-status" class="status"></p>
+      </div>
+    </div>
     <main>
       <header class="app-header">
         <h1>Deadline Radar</h1>
@@ -50,9 +105,174 @@
         </button>
       </aside>
 
+      <!-- Reminders about the list, most pressing first. With two or more showing, all but the first fold to
+           their title (see renderNowArea in main.ts), so the assignments themselves stay near the top. -->
+      <aside id="shared-import" class="install-banner" aria-labelledby="shared-import-title" hidden>
+        <div class="install-banner-text">
+          <strong id="shared-import-title"></strong>
+          <p id="shared-import-text"></p>
+          <ul id="shared-import-list" class="shared-import-list"></ul>
+          <div class="form-actions">
+            <button id="shared-import-add" type="button" class="secondary"></button>
+            <button id="shared-import-dismiss" type="button" class="secondary" data-i18n="notNow">Not now</button>
+          </div>
+        </div>
+      </aside>
+
+      <div id="now-area" class="now-area">
+        <h2 id="now-heading" class="now-heading" hidden></h2>
+        <aside id="time-warning" class="install-banner time-warning" aria-labelledby="time-warning-title" hidden>
+          <div class="install-banner-text">
+            <strong id="time-warning-title"></strong>
+            <p id="time-warning-text"></p>
+          </div>
+          <button
+            id="time-warning-close"
+            type="button"
+            class="icon-button"
+            aria-label="Hide this warning for today"
+            data-i18n-label="closeTimeWarning"
+          >
+            ✕
+          </button>
+        </aside>
+
+        <aside id="start-nudge" class="install-banner" aria-labelledby="start-nudge-title" hidden>
+          <div class="install-banner-text">
+            <strong id="start-nudge-title"></strong>
+            <p id="start-nudge-text"></p>
+            <button id="start-nudge-focus" type="button" class="secondary"></button>
+          </div>
+          <button
+            id="start-nudge-close"
+            type="button"
+            class="icon-button"
+            aria-label="Hide this reminder for today"
+            data-i18n-label="closeStartNudge"
+          >
+            ✕
+          </button>
+        </aside>
+
+        <aside id="exam-countdown" class="install-banner exam-countdown" aria-labelledby="exam-countdown-title" hidden>
+          <div class="install-banner-text">
+            <strong id="exam-countdown-title" data-i18n="examCountdownTitle">Exams coming up</strong>
+            <ul id="exam-countdown-list" class="exam-countdown-list"></ul>
+          </div>
+        </aside>
+
+        <aside id="backup-reminder" class="install-banner" aria-labelledby="backup-reminder-title" hidden>
+          <div class="install-banner-text">
+            <strong id="backup-reminder-title"></strong>
+            <p data-i18n="backupReminderWhy">
+              Your assignments are saved only on this device. A backup file lets you get them back if it's lost or
+              reset.
+            </p>
+            <button id="backup-reminder-button" type="button" class="secondary" data-i18n="backupNow">
+              Back up now
+            </button>
+          </div>
+          <button
+            id="backup-reminder-close"
+            type="button"
+            class="icon-button"
+            aria-label="Close this reminder"
+            data-i18n-label="closeBackupReminder"
+          >
+            ✕
+          </button>
+        </aside>
+
+        <aside id="week-review" class="install-banner week-review" aria-labelledby="week-review-title" hidden>
+          <div class="install-banner-text">
+            <strong id="week-review-title"></strong>
+            <p id="week-review-done"></p>
+            <p id="week-review-next"></p>
+          </div>
+          <button
+            id="week-review-close"
+            type="button"
+            class="icon-button"
+            aria-label="Close the weekly review"
+            data-i18n-label="closeWeekReview"
+          >
+            ✕
+          </button>
+        </aside>
+      </div>
+
+      <aside id="sample-banner" class="install-banner" aria-labelledby="sample-banner-title" hidden>
+        <div class="install-banner-text">
+          <strong id="sample-banner-title" data-i18n="samplesShowingTitle">These are sample assignments</strong>
+          <p data-i18n="samplesShowingWhy">
+            Try checking one off, editing one, or the other pages. Remove them when you're ready to add your own.
+          </p>
+          <button id="remove-samples" type="button" class="secondary" data-i18n="removeSamples">Remove samples</button>
+        </div>
+      </aside>
+
       <div id="add-page" hidden>
         <form id="add-form" novalidate>
           <h2 id="form-heading">Add an assignment</h2>
+          <div id="quick-add" class="quick-add">
+            <label for="quick-add-input" data-i18n="quickAddLabel">Quick add</label>
+            <div class="quick-add-row">
+              <input
+                id="quick-add-input"
+                type="text"
+                autocomplete="off"
+                enterkeyhint="done"
+                aria-describedby="quick-add-hint"
+                placeholder="CS 124 MP3 Fri 11:59pm"
+                data-i18n-placeholder="quickAddPlaceholder"
+              />
+              <button id="quick-add-fill" type="button" class="secondary" data-i18n="quickAddFill">Fill in</button>
+            </div>
+            <p id="quick-add-hint" class="status" role="status" data-i18n="quickAddHint">
+              Type the course, title, and when it's due in one line; it fills in the form below for you to check.
+            </p>
+          </div>
+          <div id="templates" class="templates">
+            <p class="free-time-label" data-i18n="templatesLabel">Templates</p>
+            <ul id="template-list" class="template-list"></ul>
+            <p id="templates-empty" class="status" data-i18n="templatesEmpty">
+              Fill in the form below and tap Save as template, and next time that kind of assignment is one tap.
+            </p>
+          </div>
+          <details id="bulk-add" class="bulk-add">
+            <summary>
+              <span data-i18n="bulkAddSummary">Add several at once</span>
+              <span class="beta-badge" data-i18n="beta">Beta</span>
+            </summary>
+            <p class="status" data-i18n="bulkAddHelp">
+              Paste a list, one assignment per line, from a syllabus or an email, or choose a screenshot with From a
+              picture (read on this phone, never uploaded). This is new and can misread things: check the rows, and fix
+              anything afterwards with ✏️.
+            </p>
+            <label>
+              <span data-i18n="bulkAddText">Lines to add</span>
+              <textarea
+                id="bulk-text"
+                rows="5"
+                placeholder="MP1 Fri 11:59pm&#10;Quiz 2 Nov 20 10am&#10;Essay draft 12/4"
+                data-i18n-placeholder="bulkAddPlaceholder"
+              ></textarea>
+            </label>
+            <label>
+              <span data-i18n="bulkAddCourse">Course for lines that don't name one</span>
+              <input id="bulk-course" autocomplete="off" list="course-options" maxlength="60" placeholder="CS 124" />
+            </label>
+            <div class="form-actions">
+              <button id="bulk-read" type="button" class="secondary" data-i18n="bulkAddRead">Read lines</button>
+              <button id="bulk-picture" type="button" class="secondary" data-i18n="fromPicture">From a picture…</button>
+              <input id="bulk-picture-file" type="file" accept="image/*" hidden />
+            </div>
+            <ul id="bulk-rows" class="bulk-rows" hidden></ul>
+            <div class="form-actions">
+              <button id="bulk-confirm" type="button" hidden></button>
+            </div>
+            <p id="bulk-status" class="status" role="status"></p>
+          </details>
           <div class="fields">
             <label>
               <span data-i18n="course">Course</span>
@@ -85,6 +305,103 @@
               <span data-i18n="highPriority">High priority</span>
             </label>
             <label>
+              <span data-i18n="estimateOptional">Estimated time in hours (optional)</span>
+              <input
+                id="estimate"
+                name="estimate"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="e.g. 3"
+                data-i18n-placeholder="estimatePlaceholder"
+              />
+            </label>
+            <div id="estimate-guess" class="estimate-guess" hidden>
+              <p id="estimate-guess-text" class="status"></p>
+              <button id="estimate-guess-use" type="button" class="secondary"></button>
+            </div>
+            <label>
+              <span data-i18n="plannedDayOptional">Day you plan to work on it (optional)</span>
+              <input id="planned-day" name="planned-day" type="date" />
+            </label>
+            <label>
+              <span data-i18n="firstStepOptional">First small step (optional)</span>
+              <input
+                id="first-step"
+                name="first-step"
+                type="text"
+                autocomplete="off"
+                maxlength="120"
+                placeholder="Open the spec and read the first page"
+                data-i18n-placeholder="firstStepPlaceholder"
+              />
+            </label>
+            <label>
+              <span data-i18n="stepsOptional">Steps, one per line (optional)</span>
+              <textarea
+                id="steps"
+                name="steps"
+                rows="3"
+                placeholder="Read the spec&#10;Write the tests&#10;Finish the code"
+                data-i18n-placeholder="stepsPlaceholder"
+                aria-describedby="steps-group-hint"
+              ></textarea>
+              <span id="steps-group-hint" class="field-note" data-i18n="stepsGroupHint">
+                Group work? End a step with @me for yours or @name for a teammate's, like "Make the slides @Alex".
+              </span>
+            </label>
+            <label>
+              <span data-i18n="linkOptional">Link to the assignment page (optional)</span>
+              <input
+                id="link"
+                name="link"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                autocapitalize="off"
+                maxlength="500"
+                placeholder="https://us.prairielearn.com/..."
+              />
+            </label>
+            <div class="fields">
+              <label id="grade-label" hidden>
+                <span data-i18n="gradeOptional">Grade (optional)</span>
+                <input
+                  id="grade"
+                  name="grade"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="18/20 or 90%"
+                  data-i18n-placeholder="gradePlaceholder"
+                />
+              </label>
+              <label>
+                <span data-i18n="weightOptional">Worth this % of the course grade (optional)</span>
+                <input
+                  id="weight"
+                  name="weight"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="e.g. 5"
+                  data-i18n-placeholder="weightPlaceholder"
+                />
+              </label>
+            </div>
+            <label id="difficulty-label" hidden>
+              <span data-i18n="difficultyLabel">How hard was it?</span>
+              <select id="difficulty" name="difficulty">
+                <option value="" data-i18n="difficultyNotSaid">Not said</option>
+                <option value="easy" data-i18n="difficultyEasy">😊 Easy</option>
+                <option value="ok" data-i18n="difficultyOk">😐 OK</option>
+                <option value="hard" data-i18n="difficultyHard">😣 Hard</option>
+              </select>
+            </label>
+            <label id="actual-label" hidden>
+              <span data-i18n="actualLabel">Actual time in hours</span>
+              <input id="actual" name="actual" type="text" inputmode="decimal" autocomplete="off" />
+            </label>
+            <label>
               <span data-i18n="notesOptional">Notes (optional)</span>
               <textarea
                 id="notes"
@@ -109,15 +426,79 @@
                 <input id="repeat-end" name="repeat-end" type="date" />
               </label>
             </div>
+            <div id="exam-fields" class="exam-fields">
+              <label class="checkbox-label">
+                <input id="is-exam" name="is-exam" type="checkbox" />
+                <span data-i18n="isExam">It's an exam: plan study sessions before it</span>
+              </label>
+              <label id="study-sessions-label" hidden>
+                <span data-i18n="studySessions">Study sessions</span>
+                <select id="study-sessions" name="study-sessions">
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4" selected>4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                </select>
+                <span class="status" data-i18n="studySessionsHelp">
+                  Spread out before the exam (1, 2, 4, 7… days before), each in the evening. Move any of them with ✏️.
+                </span>
+              </label>
+            </div>
           </div>
+          <fieldset id="series-scope" class="series-scope" hidden>
+            <legend data-i18n="changeWhich">Change which copies?</legend>
+            <label class="checkbox-label">
+              <input type="radio" name="series-scope" value="one" checked />
+              <span data-i18n="onlyThisOne">Only this one</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="radio" name="series-scope" value="later" />
+              <span data-i18n="thisAndLater">This one and later unfinished ones</span>
+            </label>
+          </fieldset>
           <ul id="form-errors" class="errors" role="alert"></ul>
           <div class="form-actions">
             <button id="submit-button" type="submit">Add assignment</button>
             <button id="cancel-edit" type="button" class="secondary" hidden data-i18n="cancel">Cancel</button>
+            <button id="save-template" type="button" class="secondary" data-i18n="saveTemplate">
+              Save as template
+            </button>
           </div>
           <p id="form-status" class="status" role="status"></p>
         </form>
       </div>
+
+      <section id="course-page" class="course-page" hidden>
+        <button id="course-back" type="button" class="secondary" data-i18n="courseBack">‹ Back to the list</button>
+        <h2 id="course-page-title" class="course"></h2>
+        <p id="course-page-summary" class="empty"></p>
+        <div class="form-actions">
+          <button id="share-course" type="button" class="secondary" data-i18n="shareCourse">Share this course…</button>
+        </div>
+        <div id="share-box" class="share-box" hidden>
+          <p id="share-intro" class="empty"></p>
+          <input id="share-link" type="text" readonly aria-label="Link to share" data-i18n-label="shareLinkLabel" />
+          <div class="form-actions">
+            <button id="share-copy" type="button" class="secondary" data-i18n="shareCopy">Copy link</button>
+            <button id="share-native" type="button" class="secondary" data-i18n="shareNative" hidden>Share…</button>
+          </div>
+          <p id="share-status" class="status" role="status"></p>
+          <div id="share-qr" class="share-qr"></div>
+        </div>
+        <h3 data-i18n="courseUnfinished">To do</h3>
+        <ul id="course-page-upcoming" class="assignment-list"></ul>
+        <p id="course-page-upcoming-empty" class="empty" data-i18n="courseNothingToDo">Nothing left to do.</p>
+        <h3 data-i18n="gradesHeading">Grades</h3>
+        <p id="course-page-grade"></p>
+        <h3 data-i18n="lateDaysHeading">Late days</h3>
+        <p id="course-page-late"></p>
+        <h3 data-i18n="timetableHeading">Class schedule</h3>
+        <ul id="course-page-classes" class="insight-list"></ul>
+        <h3 data-i18n="courseFinished">Finished</h3>
+        <ul id="course-page-done" class="assignment-list"></ul>
+        <p id="course-page-done-empty" class="empty" data-i18n="courseNothingDone">Nothing finished yet.</p>
+      </section>
 
       <section id="settings-page" class="settings" hidden>
         <h2 data-i18n="settings">Settings</h2>
@@ -148,17 +529,129 @@
         <div>
           <button id="reminders-button" type="button" class="secondary">Turn on reminders</button>
           <p id="reminders-status" class="status" role="status"></p>
+          <button id="add-to-calendar" type="button" class="secondary calendar-button" data-i18n="addToCalendar">
+            Add to Calendar
+          </button>
+          <p class="reminders-privacy" data-i18n="addToCalendarHelp">
+            Puts your upcoming assignments in your phone's own calendar, each with an alert 1 hour before it's due, so
+            you're reminded even when this app is closed. After you change an assignment, add them again.
+          </p>
+          <p id="calendar-export-status" class="status" role="status"></p>
           <p class="reminders-privacy" data-i18n="remindersPrivacy">
-            Reminders are notifications from your own browser, about an hour before something is due, and only while
-            this page is open. Nothing is sent to a server, and your assignments never leave this device. Your browser
-            asks for permission first; you can turn reminders off here or in your browser's site settings.
+            Pop-up notifications come from your own browser, about an hour before something is due, and only while this
+            page is open. Calendar alerts from Add to Calendar work even when this app is closed. Either way, nothing is
+            sent to a server, and your assignments never leave this device. Your browser asks before showing
+            notifications; you can turn them off here or in your browser's site settings.
           </p>
         </div>
+        <h3 data-i18n="studyTimeHeading">Study time</h3>
+        <label class="study-hours">
+          <span data-i18n="studyHoursLabel">Hours you can study on a typical day</span>
+          <input id="study-hours" type="number" inputmode="decimal" min="0.5" max="16" step="0.5" />
+        </label>
+        <p class="empty" data-i18n="studyHoursHelp">
+          Used to warn you when the work due soon (from your time estimates) won't fit in the time before it.
+        </p>
+
+        <h3 data-i18n="timetableHeading">Class schedule</h3>
+        <p class="empty" data-i18n="timetableIntro">Your classes show up in the Calendar next to what's due.</p>
+        <ul id="class-list" class="class-list"></ul>
+        <div class="class-form">
+          <label>
+            <span data-i18n="course">Course</span>
+            <input id="class-course" autocomplete="off" list="course-options" maxlength="60" placeholder="CS 124" />
+          </label>
+          <fieldset id="class-days" class="class-days">
+            <legend data-i18n="classDays">Days</legend>
+          </fieldset>
+          <div class="fields">
+            <label>
+              <span data-i18n="classStart">Starts</span>
+              <input id="class-start" type="time" value="10:00" />
+            </label>
+            <label>
+              <span data-i18n="classEnd">Ends</span>
+              <input id="class-end" type="time" value="10:50" />
+            </label>
+          </div>
+          <label>
+            <span data-i18n="classPlaceOptional">Room (optional)</span>
+            <input id="class-place" autocomplete="off" maxlength="60" placeholder="Siebel 1404" />
+          </label>
+          <div class="form-actions">
+            <button id="add-class" type="button" class="secondary" data-i18n="addClass">Add class</button>
+          </div>
+          <p id="class-status" class="status" role="status"></p>
+        </div>
+
+        <h3 data-i18n="coursesHeading">Courses</h3>
+        <p id="courses-intro" class="empty"></p>
+        <ul id="course-settings" class="course-settings"></ul>
+        <p id="course-settings-status" class="status" role="status"></p>
+
+        <h3 data-i18n="newSemesterHeading">New semester</h3>
+        <p class="empty" data-i18n="newSemesterIntro">
+          At the end of a semester, put its work away in Past semesters and start the next one with an empty list.
+          Nothing is deleted, and it can be put back.
+        </p>
+        <div class="form-actions">
+          <button id="new-semester" type="button" class="secondary" data-i18n="newSemesterButton">
+            Start a new semester…
+          </button>
+        </div>
+        <div id="new-semester-form" class="new-semester-form" hidden>
+          <label>
+            <span data-i18n="semesterNameLabel">Name of the semester that's ending</span>
+            <input id="semester-name" type="text" autocomplete="off" />
+          </label>
+          <p id="carry-intro" class="empty"></p>
+          <ul id="carry-list" class="carry-list"></ul>
+          <div class="form-actions">
+            <button id="new-semester-summary" type="button" class="secondary" data-i18n="summaryFirst">
+              See this semester's summary first
+            </button>
+            <button id="new-semester-backup" type="button" class="secondary" data-i18n="backUpFirst">
+              Back up first
+            </button>
+            <button id="new-semester-confirm" type="button" class="secondary"></button>
+            <button id="new-semester-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
+          </div>
+        </div>
+        <p id="new-semester-status" class="status" role="status"></p>
+
+        <h3 data-i18n="pastSemestersHeading">Past semesters</h3>
+        <p id="past-semesters-empty" class="empty" data-i18n="noPastSemesters">No past semesters yet.</p>
+        <input
+          id="archive-search"
+          type="search"
+          autocomplete="off"
+          aria-label="Search past semesters"
+          data-i18n-label="archiveSearchLabel"
+          placeholder="Search past semesters"
+          data-i18n-placeholder="archiveSearchLabel"
+          hidden
+        />
+        <div id="past-semesters" class="past-semesters"></div>
+
+        <h3 data-i18n="cleanUpHeading">Clean up</h3>
+        <p id="clean-up-intro" class="empty"></p>
+        <div id="clean-up-actions" class="form-actions">
+          <button id="clean-up" type="button" class="secondary"></button>
+        </div>
+        <div id="clean-up-question" class="form-actions" hidden>
+          <p id="clean-up-question-text" class="delete-question"></p>
+          <button id="clean-up-backup" type="button" class="secondary" data-i18n="backUpFirst">Back up first</button>
+          <button id="clean-up-confirm" type="button" class="secondary"></button>
+          <button id="clean-up-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
+        </div>
+        <p id="clean-up-status" class="status" role="status"></p>
+
         <h3 data-i18n="importAndBackup">Import and backup</h3>
         <p class="empty" data-i18n="backupIntro">
           Your list is saved only in this browser. Export a backup file to keep a copy, or import one to bring your list
           back or move it to another browser.
         </p>
+        <p id="last-backup" class="status"></p>
         <div class="form-actions">
           <button id="export-backup" type="button" class="secondary" data-i18n="exportBackup">Export backup</button>
           <button id="import-backup" type="button" class="secondary" data-i18n="importBackup">Import backup</button>
@@ -175,6 +668,18 @@
           <input id="calendar-file" type="file" accept=".ics,text/calendar" hidden />
         </div>
         <p id="backup-status" class="status" role="status"></p>
+        <p class="empty" data-i18n="pasteShareIntro">
+          Got a course link from a classmate? Paste it here to see what's in it before adding. This also works in the
+          installed app, where tapping a link would open Safari instead.
+        </p>
+        <label>
+          <span data-i18n="pasteShareLabel">Shared course link</span>
+          <input id="share-paste" type="url" autocomplete="off" />
+        </label>
+        <div class="form-actions">
+          <button id="share-paste-read" type="button" class="secondary" data-i18n="pasteShareRead">Open link</button>
+        </div>
+        <p id="share-paste-status" class="status" role="status"></p>
         <p id="app-version" class="app-version"></p>
       </section>
 
@@ -219,7 +724,34 @@
       ></div>
 
       <section id="workload-section" hidden>
-        <h2 data-i18n="workload">Workload</h2>
+        <h2 data-i18n="dataHeading">Data</h2>
+        <div id="streak" class="insight streak"></div>
+        <div class="form-actions">
+          <button
+            id="summary-toggle"
+            type="button"
+            class="secondary"
+            aria-controls="semester-summary"
+            aria-expanded="false"
+          ></button>
+        </div>
+        <div id="semester-summary" class="semester-summary" hidden>
+          <h3 class="chart-heading" data-i18n="summaryHeading">Semester summary</h3>
+          <div class="summary-controls">
+            <label>
+              <span data-i18n="summaryWhich">Which semester</span>
+              <select id="summary-choice"></select>
+            </label>
+            <label class="checkbox-label">
+              <input id="summary-hide-grades" type="checkbox" />
+              <span data-i18n="summaryHideGrades">Hide grades (for sharing a screenshot)</span>
+            </label>
+          </div>
+          <ul id="summary-stats" class="insight-list summary-stats"></ul>
+          <h4 data-i18n="summaryByCourse">By course</h4>
+          <ul id="summary-courses" class="insight-list"></ul>
+          <p id="summary-note" class="empty"></p>
+        </div>
         <p class="empty" data-i18n="workloadIntro">
           Everything due in each week, finished or not. Lighter bars are finished work.
         </p>
@@ -230,6 +762,57 @@
         <ul id="course-workload" class="bar-chart"></ul>
         <p id="course-workload-empty" class="empty" hidden data-i18n="nothingDueInFourWeeks">
           Nothing due in the next 4 weeks.
+        </p>
+
+        <h3 class="chart-heading" data-i18n="focusCalendarHeading">Focus time, last 4 weeks</h3>
+        <p id="focus-calendar-intro" class="empty"></p>
+        <ol id="focus-calendar" class="focus-calendar"></ol>
+
+        <h3 class="chart-heading" data-i18n="semesterHeading">Semester at a glance</h3>
+        <p class="empty" data-i18n="semesterIntro">
+          Each square is a week; the darker it is, the more work is due (by time estimates). Tap a week to see what's
+          due.
+        </p>
+        <ol id="semester-map" class="semester-map"></ol>
+        <div id="semester-week" class="semester-week" aria-live="polite"></div>
+
+        <h3 class="chart-heading" data-i18n="timeCheckHeading">Is there enough time? Next 2 weeks</h3>
+        <p id="time-check-intro" class="empty"></p>
+        <ul id="time-check" class="time-check"></ul>
+
+        <h3 class="chart-heading" data-i18n="gradesHeading">Grades</h3>
+        <p id="grades-intro" class="empty"></p>
+        <ul id="grades" class="grade-list"></ul>
+
+        <h3 class="chart-heading" data-i18n="lateDaysHeading">Late days</h3>
+        <p id="late-days-intro" class="empty"></p>
+        <ul id="late-days" class="insight-list"></ul>
+
+        <h3 class="chart-heading" data-i18n="matrixHeading">Important × urgent</h3>
+        <p class="empty" data-i18n="matrixIntro">
+          Unfinished work by priority (High priority) and urgency (overdue or due within 3 days).
+        </p>
+        <div id="priority-matrix" class="priority-matrix"></div>
+
+        <h3 class="chart-heading" data-i18n="estimatesVsActual">Estimates vs. actual time</h3>
+        <div id="accuracy" class="insight"></div>
+        <ul id="accuracy-by-course" class="insight-list"></ul>
+
+        <h3 class="chart-heading" data-i18n="difficultyHeading">How hard it felt, by course</h3>
+        <p id="difficulty-intro" class="empty"></p>
+        <ul id="difficulty-by-course" class="insight-list"></ul>
+
+        <h3 class="chart-heading" data-i18n="onTimeHeading">Finished on time</h3>
+        <div id="on-time" class="insight"></div>
+
+        <h3 class="chart-heading" data-i18n="finishLeadHeading">When you usually finish, by course</h3>
+        <p id="finish-lead-intro" class="empty"></p>
+        <ul id="finish-lead" class="insight-list"></ul>
+
+        <h3 class="chart-heading" data-i18n="timeSpentHeading">Time spent by course, last 4 weeks</h3>
+        <ul id="time-spent" class="bar-chart"></ul>
+        <p id="time-spent-empty" class="empty" hidden data-i18n="timeSpentEmpty">
+          Tell the app how long finished work took, and the hours show up here.
         </p>
       </section>
 
@@ -263,23 +846,61 @@
         <ol id="week-grid" class="week-grid"></ol>
       </section>
 
+      <button id="open-focus-mode" type="button" class="secondary open-focus-mode" data-i18n="focusModeOpen">
+        ⏱ Focus mode
+      </button>
+
+      <section id="today-plan" class="free-time today-plan" aria-labelledby="today-plan-title" hidden>
+        <p id="today-plan-title" class="free-time-label"></p>
+        <p id="today-plan-hint" class="free-time-why"></p>
+        <ul id="today-plan-list" class="today-plan-list"></ul>
+        <div id="today-plan-actions" class="inline-actions"></div>
+      </section>
+
+      <section id="free-time" class="free-time" aria-labelledby="free-time-label" hidden>
+        <p id="free-time-label" class="free-time-label" data-i18n="freeTimeLabel">Got a few minutes? Pick how many:</p>
+        <div id="free-time-choices" class="free-time-choices" role="group" aria-labelledby="free-time-label"></div>
+        <div id="free-time-result" class="free-time-result" hidden>
+          <p id="free-time-why" class="free-time-why"></p>
+          <p id="free-time-title" class="free-time-title"></p>
+          <p id="free-time-detail" class="free-time-detail"></p>
+          <div id="free-time-actions" class="inline-actions"></div>
+        </div>
+      </section>
+
       <section id="upcoming-section">
         <h2 id="upcoming-heading" tabindex="-1" data-i18n="upcoming">Upcoming</h2>
         <p id="urgency-summary" class="urgency-summary" hidden></p>
         <p id="upcoming-empty" class="empty">Nothing due. Tap Add below to add your first assignment.</p>
+        <div id="sample-offer" class="sample-offer" hidden>
+          <p data-i18n="appIntro">
+            Deadline Radar keeps assignments from all your courses in one list, with what's due soonest first.
+          </p>
+          <button id="load-samples" type="button" class="secondary" data-i18n="loadSamples">
+            Try it with sample assignments
+          </button>
+        </div>
         <div id="upcoming-list"></div>
       </section>
 
       <section id="completed-section">
         <h2 data-i18n="completed">Completed</h2>
         <p id="completed-empty" class="empty">Nothing completed yet. Check off an assignment when you finish it.</p>
-        <ul id="completed-list" class="assignment-list"></ul>
+        <div id="completed-list"></div>
       </section>
     </main>
     <nav id="tab-bar" class="tab-bar" aria-label="Pages" data-i18n-label="pages"></nav>
     <p id="results-announcer" class="visually-hidden" role="status"></p>
     <div id="undo-bar" class="undo-bar" role="status" hidden>
       <span id="undo-message"></span>
+      <div id="actual-question" class="actual-question" hidden>
+        <span data-i18n="howLongDidItTake">How long did it take?</span>
+        <div id="actual-choices" class="actual-choices"></div>
+      </div>
+      <div id="difficulty-question" class="actual-question" hidden>
+        <span data-i18n="howHard">How hard was it?</span>
+        <div id="difficulty-choices" class="actual-choices"></div>
+      </div>
       <button id="undo-button" type="button" data-i18n="undo">Undo</button>
     </div>
   </body>
