@@ -15,13 +15,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-GcsZeQQJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CdpxdPDL.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-CW6o5Tfv.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-NAk1QCmh.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
     <button
       id="focus-bubble"
+      data-feature="focus"
       type="button"
       class="focus-bubble"
       aria-label="Focus mode"
@@ -112,6 +113,53 @@
         <p id="wake-status" class="focus-note"></p>
       </div>
     </div>
+    <!-- The first time the app is opened: three questions, then on to adding the first assignment (see welcome.ts). -->
+    <div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+      <form id="welcome-form" class="welcome-card" novalidate>
+        <h2 id="welcome-title" data-i18n="welcomeTitle">Welcome to Deadline Radar</h2>
+        <p class="empty" data-i18n="welcomeIntro">
+          Three quick questions so the app fits how you study. You can change any of it later in Settings.
+        </p>
+        <label>
+          <span data-i18n="welcomeCourses">Which courses are you taking?</span>
+          <input
+            id="welcome-courses"
+            autocomplete="off"
+            placeholder="CS 124, MATH 241"
+            aria-describedby="welcome-courses-help"
+          />
+          <span id="welcome-courses-help" class="field-note" data-i18n="welcomeCoursesHelp">
+            Separate them with commas. You can add more later.
+          </span>
+        </label>
+        <fieldset class="welcome-question">
+          <legend data-i18n="welcomeFocus">Do you want a focus timer for 25-minute work sessions?</legend>
+          <label class="day-choice">
+            <input type="radio" name="welcome-focus" value="yes" checked />
+            <span data-i18n="welcomeYes">Yes</span>
+          </label>
+          <label class="day-choice">
+            <input type="radio" name="welcome-focus" value="no" />
+            <span data-i18n="welcomeNo">No</span>
+          </label>
+        </fieldset>
+        <fieldset class="welcome-question">
+          <legend data-i18n="welcomeGrades">Do you want to keep track of grades and late days?</legend>
+          <label class="day-choice">
+            <input type="radio" name="welcome-grades" value="yes" checked />
+            <span data-i18n="welcomeYes">Yes</span>
+          </label>
+          <label class="day-choice">
+            <input type="radio" name="welcome-grades" value="no" />
+            <span data-i18n="welcomeNo">No</span>
+          </label>
+        </fieldset>
+        <div class="form-actions">
+          <button type="submit" data-i18n="welcomeContinue">Add my first assignment</button>
+          <button id="welcome-skip" type="button" class="secondary" data-i18n="welcomeSkip">Skip</button>
+        </div>
+      </form>
+    </div>
     <main>
       <header class="app-header">
         <h1>Deadline Radar</h1>
@@ -177,7 +225,7 @@
           </button>
         </aside>
 
-        <aside id="start-nudge" class="install-banner" aria-labelledby="start-nudge-title" hidden>
+        <aside id="start-nudge" data-feature="focus" class="install-banner" aria-labelledby="start-nudge-title" hidden>
           <div class="install-banner-text">
             <strong id="start-nudge-title"></strong>
             <p id="start-nudge-text"></p>
@@ -194,7 +242,13 @@
           </button>
         </aside>
 
-        <aside id="exam-countdown" class="install-banner exam-countdown" aria-labelledby="exam-countdown-title" hidden>
+        <aside
+          id="exam-countdown"
+          data-feature="exams"
+          class="install-banner exam-countdown"
+          aria-labelledby="exam-countdown-title"
+          hidden
+        >
           <div class="install-banner-text">
             <strong id="exam-countdown-title" data-i18n="examCountdownTitle">Exams coming up</strong>
             <ul id="exam-countdown-list" class="exam-countdown-list"></ul>
@@ -223,7 +277,13 @@
           </button>
         </aside>
 
-        <aside id="week-review" class="install-banner week-review" aria-labelledby="week-review-title" hidden>
+        <aside
+          id="week-review"
+          data-feature="habits"
+          class="install-banner week-review"
+          aria-labelledby="week-review-title"
+          hidden
+        >
           <div class="install-banner-text">
             <strong id="week-review-title"></strong>
             <p id="week-review-done"></p>
@@ -386,7 +446,7 @@
                 data-i18n-placeholder="stepsPlaceholder"
                 aria-describedby="steps-group-hint"
               ></textarea>
-              <span id="steps-group-hint" class="field-note" data-i18n="stepsGroupHint">
+              <span id="steps-group-hint" data-feature="groupWork" class="field-note" data-i18n="stepsGroupHint">
                 Group work? End a step with @me for yours or @name for a teammate's, like "Make the slides @Alex".
               </span>
             </label>
@@ -403,7 +463,7 @@
                 placeholder="https://us.prairielearn.com/..."
               />
             </label>
-            <div class="fields">
+            <div class="fields" data-feature="grades">
               <label id="grade-label" hidden>
                 <span data-i18n="gradeOptional">Grade (optional)</span>
                 <input
@@ -466,7 +526,7 @@
                 <input id="repeat-end" name="repeat-end" type="date" />
               </label>
             </div>
-            <div id="exam-fields" class="exam-fields">
+            <div id="exam-fields" class="exam-fields" data-feature="exams">
               <label class="checkbox-label">
                 <input id="is-exam" name="is-exam" type="checkbox" />
                 <span data-i18n="isExam">It's an exam: plan study sessions before it</span>
@@ -529,12 +589,12 @@
         <h3 data-i18n="courseUnfinished">To do</h3>
         <ul id="course-page-upcoming" class="assignment-list"></ul>
         <p id="course-page-upcoming-empty" class="empty" data-i18n="courseNothingToDo">Nothing left to do.</p>
-        <h3 data-i18n="gradesHeading">Grades</h3>
-        <p id="course-page-grade"></p>
-        <h3 data-i18n="lateDaysHeading">Late days</h3>
-        <p id="course-page-late"></p>
-        <h3 data-i18n="timetableHeading">Class schedule</h3>
-        <ul id="course-page-classes" class="insight-list"></ul>
+        <h3 data-i18n="gradesHeading" data-feature="grades">Grades</h3>
+        <p id="course-page-grade" data-feature="grades"></p>
+        <h3 data-i18n="lateDaysHeading" data-feature="grades">Late days</h3>
+        <p id="course-page-late" data-feature="grades"></p>
+        <h3 data-i18n="timetableHeading" data-feature="timetable">Class schedule</h3>
+        <ul id="course-page-classes" class="insight-list" data-feature="timetable"></ul>
         <h3 data-i18n="courseFinished">Finished</h3>
         <ul id="course-page-done" class="assignment-list"></ul>
         <p id="course-page-done-empty" class="empty" data-i18n="courseNothingDone">Nothing finished yet.</p>
@@ -558,6 +618,26 @@
           aria-label="Text size"
           data-i18n-label="textSize"
         ></div>
+        <h3 data-i18n="featuresHeading">Features</h3>
+        <p class="empty" data-i18n="featuresIntro">
+          Turn off what you don't use. It disappears from every page, but nothing you saved in it is deleted: turn it
+          back on and it's all there.
+        </p>
+        <p class="empty" data-i18n="usagePrivacy">Use counts stay on this device and aren't put in backups.</p>
+        <div
+          id="features-quick"
+          class="course-filter"
+          role="group"
+          aria-label="Show"
+          data-i18n-label="featuresQuick"
+        ></div>
+        <ul id="feature-switches" class="feature-switches"></ul>
+        <p id="features-status" class="status" role="status"></p>
+        <div class="form-actions">
+          <button id="welcome-again" type="button" class="secondary" data-i18n="welcomeAgain">
+            Ask the first-time questions again
+          </button>
+        </div>
         <h3 data-i18n="installHeading">Install as an app</h3>
         <div>
           <p id="install-steps" class="status"></p>
@@ -593,35 +673,37 @@
           Used to warn you when the work due soon (from your time estimates) won't fit in the time before it.
         </p>
 
-        <h3 data-i18n="timetableHeading">Class schedule</h3>
-        <p class="empty" data-i18n="timetableIntro">Your classes show up in the Calendar next to what's due.</p>
-        <ul id="class-list" class="class-list"></ul>
-        <div class="class-form">
-          <label>
-            <span data-i18n="course">Course</span>
-            <input id="class-course" autocomplete="off" list="course-options" maxlength="60" placeholder="CS 124" />
-          </label>
-          <fieldset id="class-days" class="class-days">
-            <legend data-i18n="classDays">Days</legend>
-          </fieldset>
-          <div class="fields">
+        <div data-feature="timetable">
+          <h3 data-i18n="timetableHeading">Class schedule</h3>
+          <p class="empty" data-i18n="timetableIntro">Your classes show up in the Calendar next to what's due.</p>
+          <ul id="class-list" class="class-list"></ul>
+          <div class="class-form">
             <label>
-              <span data-i18n="classStart">Starts</span>
-              <input id="class-start" type="time" value="10:00" />
+              <span data-i18n="course">Course</span>
+              <input id="class-course" autocomplete="off" list="course-options" maxlength="60" placeholder="CS 124" />
             </label>
+            <fieldset id="class-days" class="class-days">
+              <legend data-i18n="classDays">Days</legend>
+            </fieldset>
+            <div class="fields">
+              <label>
+                <span data-i18n="classStart">Starts</span>
+                <input id="class-start" type="time" value="10:00" />
+              </label>
+              <label>
+                <span data-i18n="classEnd">Ends</span>
+                <input id="class-end" type="time" value="10:50" />
+              </label>
+            </div>
             <label>
-              <span data-i18n="classEnd">Ends</span>
-              <input id="class-end" type="time" value="10:50" />
+              <span data-i18n="classPlaceOptional">Room (optional)</span>
+              <input id="class-place" autocomplete="off" maxlength="60" placeholder="Siebel 1404" />
             </label>
+            <div class="form-actions">
+              <button id="add-class" type="button" class="secondary" data-i18n="addClass">Add class</button>
+            </div>
+            <p id="class-status" class="status" role="status"></p>
           </div>
-          <label>
-            <span data-i18n="classPlaceOptional">Room (optional)</span>
-            <input id="class-place" autocomplete="off" maxlength="60" placeholder="Siebel 1404" />
-          </label>
-          <div class="form-actions">
-            <button id="add-class" type="button" class="secondary" data-i18n="addClass">Add class</button>
-          </div>
-          <p id="class-status" class="status" role="status"></p>
         </div>
 
         <h3 data-i18n="coursesHeading">Courses</h3>
@@ -765,7 +847,7 @@
 
       <section id="workload-section" hidden>
         <h2 data-i18n="dataHeading">Data</h2>
-        <div id="streak" class="insight streak"></div>
+        <div id="streak" class="insight streak" data-feature="habits"></div>
         <div class="form-actions">
           <button
             id="summary-toggle"
@@ -782,7 +864,7 @@
               <span data-i18n="summaryWhich">Which semester</span>
               <select id="summary-choice"></select>
             </label>
-            <label class="checkbox-label">
+            <label class="checkbox-label" data-feature="grades">
               <input id="summary-hide-grades" type="checkbox" />
               <span data-i18n="summaryHideGrades">Hide grades (for sharing a screenshot)</span>
             </label>
@@ -804,9 +886,11 @@
           Nothing due in the next 4 weeks.
         </p>
 
-        <h3 class="chart-heading" data-i18n="focusCalendarHeading">Focus time, last 4 weeks</h3>
-        <p id="focus-calendar-intro" class="empty"></p>
-        <ol id="focus-calendar" class="focus-calendar"></ol>
+        <div data-feature="focus">
+          <h3 class="chart-heading" data-i18n="focusCalendarHeading">Focus time, last 4 weeks</h3>
+          <p id="focus-calendar-intro" class="empty"></p>
+          <ol id="focus-calendar" class="focus-calendar"></ol>
+        </div>
 
         <h3 class="chart-heading" data-i18n="semesterHeading">Semester at a glance</h3>
         <p class="empty" data-i18n="semesterIntro">
@@ -820,13 +904,15 @@
         <p id="time-check-intro" class="empty"></p>
         <ul id="time-check" class="time-check"></ul>
 
-        <h3 class="chart-heading" data-i18n="gradesHeading">Grades</h3>
-        <p id="grades-intro" class="empty"></p>
-        <ul id="grades" class="grade-list"></ul>
+        <div data-feature="grades">
+          <h3 class="chart-heading" data-i18n="gradesHeading">Grades</h3>
+          <p id="grades-intro" class="empty"></p>
+          <ul id="grades" class="grade-list"></ul>
 
-        <h3 class="chart-heading" data-i18n="lateDaysHeading">Late days</h3>
-        <p id="late-days-intro" class="empty"></p>
-        <ul id="late-days" class="insight-list"></ul>
+          <h3 class="chart-heading" data-i18n="lateDaysHeading">Late days</h3>
+          <p id="late-days-intro" class="empty"></p>
+          <ul id="late-days" class="insight-list"></ul>
+        </div>
 
         <h3 class="chart-heading" data-i18n="matrixHeading">Important × urgent</h3>
         <p class="empty" data-i18n="matrixIntro">
@@ -886,14 +972,20 @@
         <ol id="week-grid" class="week-grid"></ol>
       </section>
 
-      <section id="today-plan" class="free-time today-plan" aria-labelledby="today-plan-title" hidden>
+      <section
+        id="today-plan"
+        data-feature="todayPlan"
+        class="free-time today-plan"
+        aria-labelledby="today-plan-title"
+        hidden
+      >
         <p id="today-plan-title" class="free-time-label"></p>
         <p id="today-plan-hint" class="free-time-why"></p>
         <ul id="today-plan-list" class="today-plan-list"></ul>
         <div id="today-plan-actions" class="inline-actions"></div>
       </section>
 
-      <section id="free-time" class="free-time" aria-labelledby="free-time-label" hidden>
+      <section id="free-time" data-feature="freeTime" class="free-time" aria-labelledby="free-time-label" hidden>
         <p id="free-time-label" class="free-time-label" data-i18n="freeTimeLabel">Got a few minutes? Pick how many:</p>
         <div id="free-time-choices" class="free-time-choices" role="group" aria-labelledby="free-time-label"></div>
         <div id="free-time-result" class="free-time-result" hidden>
