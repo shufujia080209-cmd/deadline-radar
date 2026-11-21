@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-CW6o5Tfv.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-NAk1QCmh.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-Hi7Zil0H.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CGeCFsWs.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -161,6 +161,22 @@
       </form>
     </div>
     <main>
+      <aside id="guest-banner" class="guest-banner" aria-labelledby="guest-banner-title" hidden>
+        <p>
+          <strong id="guest-banner-title" data-i18n="guestBannerTitle">Guest mode</strong>
+          <span data-i18n="guestBannerText">Try anything. The owner's own list isn't touched.</span>
+        </p>
+        <div id="guest-exit-actions" class="form-actions">
+          <button id="guest-exit" type="button" class="secondary" data-i18n="guestExit">Exit guest mode</button>
+        </div>
+        <div id="guest-exit-question" class="form-actions" hidden>
+          <p id="guest-exit-text" class="delete-question"></p>
+          <button id="guest-exit-confirm" type="button" class="secondary" data-i18n="guestExitConfirm">
+            Clear and exit
+          </button>
+          <button id="guest-exit-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
+        </div>
+      </aside>
       <header class="app-header">
         <h1>Deadline Radar</h1>
         <button id="settings-button" type="button" class="icon-button" aria-label="Settings" data-i18n-label="settings">
@@ -174,7 +190,7 @@
       </header>
       <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
 
-      <aside id="install-banner" class="install-banner" aria-labelledby="install-banner-title" hidden>
+      <aside id="install-banner" data-guest-hidden class="install-banner" aria-labelledby="install-banner-title" hidden>
         <div class="install-banner-text">
           <strong id="install-banner-title" data-i18n="installBannerTitle">Get Deadline Radar as an app</strong>
           <p id="install-banner-steps"></p>
@@ -255,7 +271,13 @@
           </div>
         </aside>
 
-        <aside id="backup-reminder" class="install-banner" aria-labelledby="backup-reminder-title" hidden>
+        <aside
+          id="backup-reminder"
+          data-guest-hidden
+          class="install-banner"
+          aria-labelledby="backup-reminder-title"
+          hidden
+        >
           <div class="install-banner-text">
             <strong id="backup-reminder-title"></strong>
             <p data-i18n="backupReminderWhy">
@@ -488,6 +510,37 @@
                 />
               </label>
             </div>
+            <div id="submission-fields" class="submission-fields" data-feature="grades" hidden>
+              <label>
+                <span data-i18n="handedInOn">Handed in on</span>
+                <select id="submitted-on" name="submitted-on">
+                  <option value="" data-i18n="notNoted">Not noted</option>
+                  <option value="canvas">Canvas</option>
+                  <option value="prairielearn">PrairieLearn</option>
+                  <option value="gradescope">Gradescope</option>
+                  <option value="other" data-i18n="platformOther">Other</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="submissionNoteLabel">Note about the hand-in (optional)</span>
+                <input id="submission-note" name="submission-note" type="text" maxlength="100" autocomplete="off" />
+              </label>
+              <label>
+                <span data-i18n="submissionLinkLabel">Link to the submission (optional)</span>
+                <input
+                  id="submission-link"
+                  name="submission-link"
+                  type="url"
+                  inputmode="url"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  maxlength="500"
+                />
+              </label>
+              <p class="field-note" data-i18n="submissionOwnRecord">
+                Your own note of handing it in. The course site's record is what counts.
+              </p>
+            </div>
             <label id="difficulty-label" hidden>
               <span data-i18n="difficultyLabel">How hard was it?</span>
               <select id="difficulty" name="difficulty">
@@ -638,15 +691,26 @@
             Ask the first-time questions again
           </button>
         </div>
-        <h3 data-i18n="installHeading">Install as an app</h3>
-        <div>
+        <div data-guest-hidden>
+          <h3 data-i18n="guestHeading">Let someone try it</h3>
+          <p class="empty" data-i18n="guestIntro">
+            Opens a separate, empty copy of the app for a friend to try on this device. Your list, settings and use
+            counts aren't touched, and everything they add is cleared when they exit.
+          </p>
+          <div class="form-actions">
+            <button id="guest-start" type="button" class="secondary" data-i18n="guestStart">Let someone try it</button>
+          </div>
+          <p id="guest-status" class="status" role="status"></p>
+        </div>
+        <h3 data-i18n="installHeading" data-guest-hidden>Install as an app</h3>
+        <div data-guest-hidden>
           <p id="install-steps" class="status"></p>
           <button id="install-button" type="button" class="secondary install-button" data-i18n="installButton" hidden>
             Install
           </button>
         </div>
-        <h3 data-i18n="reminders">Reminders</h3>
-        <div>
+        <h3 data-i18n="reminders" data-guest-hidden>Reminders</h3>
+        <div data-guest-hidden>
           <button id="reminders-button" type="button" class="secondary">Turn on reminders</button>
           <p id="reminders-status" class="status" role="status"></p>
           <button id="add-to-calendar" type="button" class="secondary calendar-button" data-i18n="addToCalendar">
@@ -732,7 +796,7 @@
             <button id="new-semester-summary" type="button" class="secondary" data-i18n="summaryFirst">
               See this semester's summary first
             </button>
-            <button id="new-semester-backup" type="button" class="secondary" data-i18n="backUpFirst">
+            <button id="new-semester-backup" type="button" class="secondary" data-guest-hidden data-i18n="backUpFirst">
               Back up first
             </button>
             <button id="new-semester-confirm" type="button" class="secondary"></button>
@@ -762,19 +826,30 @@
         </div>
         <div id="clean-up-question" class="form-actions" hidden>
           <p id="clean-up-question-text" class="delete-question"></p>
-          <button id="clean-up-backup" type="button" class="secondary" data-i18n="backUpFirst">Back up first</button>
+          <button id="clean-up-backup" type="button" class="secondary" data-guest-hidden data-i18n="backUpFirst">
+            Back up first
+          </button>
           <button id="clean-up-confirm" type="button" class="secondary"></button>
           <button id="clean-up-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
         </div>
         <p id="clean-up-status" class="status" role="status"></p>
 
-        <h3 data-i18n="importAndBackup">Import and backup</h3>
-        <p class="empty" data-i18n="backupIntro">
+        <div id="recycle-bin" hidden>
+          <h3 data-i18n="binHeading">Recently deleted</h3>
+          <p class="empty" data-i18n="binIntro">
+            Deleted work waits here for 30 days, then it's deleted for good. It isn't in backups or in your counts.
+          </p>
+          <ul id="bin-list" class="bin-list"></ul>
+          <p id="bin-status" class="status" role="status"></p>
+        </div>
+
+        <h3 data-i18n="importAndBackup" data-guest-hidden>Import and backup</h3>
+        <p class="empty" data-i18n="backupIntro" data-guest-hidden>
           Your list is saved only in this browser. Export a backup file to keep a copy, or import one to bring your list
           back or move it to another browser.
         </p>
-        <p id="last-backup" class="status"></p>
-        <div class="form-actions">
+        <p id="last-backup" class="status" data-guest-hidden></p>
+        <div class="form-actions" data-guest-hidden>
           <button id="export-backup" type="button" class="secondary" data-i18n="exportBackup">Export backup</button>
           <button id="import-backup" type="button" class="secondary" data-i18n="importBackup">Import backup</button>
           <input id="import-file" type="file" accept=".json,application/json" hidden />
@@ -1021,6 +1096,20 @@
     <p id="results-announcer" class="visually-hidden" role="status"></p>
     <div id="undo-bar" class="undo-bar" role="status" hidden>
       <span id="undo-message"></span>
+      <div id="submission-question" class="actual-question" data-feature="grades" hidden>
+        <span data-i18n="handedInWhere">Handed in on?</span>
+        <input
+          id="submission-quick-note"
+          type="text"
+          maxlength="100"
+          autocomplete="off"
+          aria-label="Note about the hand-in (optional)"
+          data-i18n-label="submissionNoteLabel"
+          placeholder="Note (optional), e.g. 2nd submission"
+          data-i18n-placeholder="submissionNotePlaceholder"
+        />
+        <div id="submission-choices" class="actual-choices"></div>
+      </div>
       <div id="actual-question" class="actual-question" hidden>
         <span data-i18n="howLongDidItTake">How long did it take?</span>
         <div id="actual-choices" class="actual-choices"></div>
