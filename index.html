@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-Hi7Zil0H.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CGeCFsWs.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-Bb07U8ks.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-BZr3P12p.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -272,6 +272,20 @@
         </aside>
 
         <aside
+          id="stuck-card"
+          data-feature="stuck"
+          class="install-banner stuck-card"
+          aria-labelledby="stuck-card-title"
+          hidden
+        >
+          <div class="install-banner-text">
+            <strong id="stuck-card-title" data-i18n="stuckCardTitle">Stuck</strong>
+            <p data-i18n="stuckCardHint">Worth asking someone: a classmate, the forum, or office hours.</p>
+            <ul id="stuck-list" class="stuck-list"></ul>
+          </div>
+        </aside>
+
+        <aside
           id="backup-reminder"
           data-guest-hidden
           class="install-banner"
@@ -420,6 +434,29 @@
               <span data-i18n="dueTime">Due time</span>
               <input id="due-time" name="due-time" type="time" value="23:59" />
             </label>
+          </div>
+          <div id="extension-fields" class="extension-fields" data-feature="grades" hidden>
+            <label class="checkbox-label">
+              <input id="extended" name="extended" type="checkbox" />
+              <span data-i18n="extended">Extended (keep the original due time)</span>
+            </label>
+            <div id="extension-details" hidden>
+              <p class="field-note" data-i18n="extensionHint">
+                Set the due date and time above to the new ones. The original stays on the card.
+              </p>
+              <label>
+                <span data-i18n="extensionNoteLabel">Who allowed it (optional)</span>
+                <input
+                  id="extension-note"
+                  name="extension-note"
+                  type="text"
+                  maxlength="100"
+                  autocomplete="off"
+                  placeholder="e.g. TA approved by email"
+                  data-i18n-placeholder="extensionNotePlaceholder"
+                />
+              </label>
+            </div>
           </div>
           <div class="extra-fields">
             <label class="checkbox-label">
@@ -739,9 +776,18 @@
 
         <div data-feature="timetable">
           <h3 data-i18n="timetableHeading">Class schedule</h3>
-          <p class="empty" data-i18n="timetableIntro">Your classes show up in the Calendar next to what's due.</p>
+          <p class="empty" data-i18n="timetableIntro">
+            Your classes and office hours show up in the Calendar next to what's due.
+          </p>
           <ul id="class-list" class="class-list"></ul>
           <div class="class-form">
+            <label>
+              <span data-i18n="classKind">Type</span>
+              <select id="class-kind">
+                <option value="class" data-i18n="kindClass">Class</option>
+                <option value="officeHours" data-i18n="kindOfficeHours">Office hours</option>
+              </select>
+            </label>
             <label>
               <span data-i18n="course">Course</span>
               <input id="class-course" autocomplete="off" list="course-options" maxlength="60" placeholder="CS 124" />
@@ -760,8 +806,8 @@
               </label>
             </div>
             <label>
-              <span data-i18n="classPlaceOptional">Room (optional)</span>
-              <input id="class-place" autocomplete="off" maxlength="60" placeholder="Siebel 1404" />
+              <span id="class-place-label" data-i18n="classPlaceOptional">Room (optional)</span>
+              <input id="class-place" autocomplete="off" maxlength="200" placeholder="Siebel 1404" />
             </label>
             <div class="form-actions">
               <button id="add-class" type="button" class="secondary" data-i18n="addClass">Add class</button>
@@ -852,8 +898,15 @@
         <div class="form-actions" data-guest-hidden>
           <button id="export-backup" type="button" class="secondary" data-i18n="exportBackup">Export backup</button>
           <button id="import-backup" type="button" class="secondary" data-i18n="importBackup">Import backup</button>
+          <button id="share-backup" type="button" class="secondary" hidden data-i18n="shareBackup">
+            Send to another device
+          </button>
           <input id="import-file" type="file" accept=".json,application/json" hidden />
         </div>
+        <p id="share-backup-hint" class="empty" hidden data-guest-hidden data-i18n="shareBackupHint">
+          Send to another device opens your share menu (AirDrop, Messages, Mail…) with a backup file. On the other
+          device, open this site and use Import backup.
+        </p>
         <p class="empty" data-i18n="calendarIntro">
           You can also import a calendar (.ics) file exported from a calendar app. The file is read only in this browser
           and is never uploaded. Importing the same calendar again updates it without making duplicates.
@@ -1021,6 +1074,9 @@
         <div class="calendar-header">
           <h2 id="calendar-heading">This week</h2>
           <div class="calendar-nav">
+            <button id="finals-button" type="button" class="item-button" data-feature="exams" aria-pressed="false">
+              Finals
+            </button>
             <button
               id="previous-week"
               type="button"
@@ -1045,6 +1101,10 @@
           </div>
         </div>
         <ol id="week-grid" class="week-grid"></ol>
+        <ol id="finals-timeline" class="finals-timeline" hidden></ol>
+        <p id="finals-empty" class="empty" hidden data-i18n="finalsEmpty">
+          Add your exams (on Add, tick "It's an exam") and they show up here with their study sessions.
+        </p>
       </section>
 
       <section
