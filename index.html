@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-Bb07U8ks.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-BZr3P12p.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-ZFYmd75H.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CKQiUyhC.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -773,6 +773,15 @@
         <p class="empty" data-i18n="studyHoursHelp">
           Used to warn you when the work due soon (from your time estimates) won't fit in the time before it.
         </p>
+        <h3 data-i18n="schoolZoneHeading">School time zone</h3>
+        <label class="study-hours">
+          <span data-i18n="schoolZoneLabel">Due times are on this clock</span>
+          <select id="school-zone"></select>
+        </label>
+        <p class="empty" data-i18n="schoolZoneHelp">
+          Set to where you were when you first used the app. When your phone is in another time zone, like at home over
+          break, each card also shows your local time, and countdowns, reminders and calendar alerts stay right.
+        </p>
 
         <div data-feature="timetable">
           <h3 data-i18n="timetableHeading">Class schedule</h3>
@@ -918,6 +927,12 @@
           <input id="calendar-file" type="file" accept=".ics,text/calendar" hidden />
         </div>
         <p id="backup-status" class="status" role="status"></p>
+        <div id="import-changes" class="import-changes" hidden>
+          <ul id="import-change-list" class="insight-list"></ul>
+          <p id="import-missing-title" class="import-missing-title" hidden></p>
+          <ul id="import-missing-list" class="insight-list"></ul>
+          <button id="import-remove-missing" type="button" class="secondary" hidden></button>
+        </div>
         <p class="empty" data-i18n="pasteShareIntro">
           Got a course link from a classmate? Paste it here to see what's in it before adding. This also works in the
           installed app, where tapping a link would open Safari instead.
