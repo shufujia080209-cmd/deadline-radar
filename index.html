@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-ZFYmd75H.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CKQiUyhC.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-BujsPeoe.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CR-r1o8C.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -648,6 +648,13 @@
             </label>
           </fieldset>
           <ul id="form-errors" class="errors" role="alert"></ul>
+          <div id="duplicate-warning" class="duplicate-warning" role="alert" hidden>
+            <p id="duplicate-text"></p>
+            <div class="form-actions">
+              <button id="add-anyway" type="button" data-i18n="addAnyway">Add anyway</button>
+              <button id="dont-add" type="button" class="secondary" data-i18n="dontAdd">Don't add</button>
+            </div>
+          </div>
           <div class="form-actions">
             <button id="submit-button" type="submit">Add assignment</button>
             <button id="cancel-edit" type="button" class="secondary" hidden data-i18n="cancel">Cancel</button>
@@ -663,7 +670,11 @@
         <button id="course-back" type="button" class="secondary" data-i18n="courseBack">‹ Back to the list</button>
         <h2 id="course-page-title" class="course"></h2>
         <p id="course-page-summary" class="empty"></p>
+        <p id="course-page-finished" class="empty" hidden data-i18n="courseFinishedNote">
+          This course is over: its work isn't in the list, Today or reminders, but Done and Data still count it.
+        </p>
         <div class="form-actions">
+          <button id="finish-course" type="button" class="secondary">This course is over</button>
           <button id="share-course" type="button" class="secondary" data-i18n="shareCourse">Share this course…</button>
         </div>
         <div id="share-box" class="share-box" hidden>
@@ -676,6 +687,55 @@
           <p id="share-status" class="status" role="status"></p>
           <div id="share-qr" class="share-qr"></div>
         </div>
+        <h3 data-i18n="courseInfoHeading">Course info</h3>
+        <div id="course-info" class="course-info"></div>
+        <p id="course-info-empty" class="empty" data-i18n="courseInfoEmpty">
+          Nothing here yet. Add the course's links (Canvas, PrairieLearn, the syllabus), staff emails, and how it's
+          graded.
+        </p>
+        <div class="form-actions">
+          <button id="course-info-edit" type="button" class="secondary" data-i18n="courseInfoEdit">Edit info</button>
+        </div>
+        <form id="course-info-form" class="course-info-form" hidden novalidate>
+          <label>
+            <span data-i18n="courseInfoLinks">Links, one per line: a name, then the address</span>
+            <textarea
+              id="course-info-links"
+              rows="3"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="PrairieLearn https://us.prairielearn.com/…"
+              data-i18n-placeholder="courseInfoLinksPlaceholder"
+            ></textarea>
+          </label>
+          <label>
+            <span data-i18n="courseInfoContacts">Emails, one per line: a name, then the email</span>
+            <textarea
+              id="course-info-contacts"
+              rows="3"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="TA Alex alex@illinois.edu"
+              data-i18n-placeholder="courseInfoContactsPlaceholder"
+            ></textarea>
+          </label>
+          <label>
+            <span data-i18n="courseInfoGrading">How it's graded (one line, optional)</span>
+            <input
+              id="course-info-grading"
+              maxlength="150"
+              autocomplete="off"
+              placeholder="e.g. Late work: −10% a day"
+              data-i18n-placeholder="courseInfoGradingPlaceholder"
+            />
+          </label>
+          <p id="course-info-errors" class="error-message" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit" data-i18n="save">Save</button>
+            <button id="course-info-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
+          </div>
+        </form>
+        <p id="course-info-status" class="status" role="status"></p>
         <h3 data-i18n="courseUnfinished">To do</h3>
         <ul id="course-page-upcoming" class="assignment-list"></ul>
         <p id="course-page-upcoming-empty" class="empty" data-i18n="courseNothingToDo">Nothing left to do.</p>
@@ -708,6 +768,16 @@
           aria-label="Text size"
           data-i18n-label="textSize"
         ></div>
+        <h3 data-i18n="shortcutsHeading">Keyboard shortcuts</h3>
+        <label class="checkbox-label">
+          <input id="shortcuts-on" type="checkbox" checked />
+          <span data-i18n="shortcutsOn">Use keyboard shortcuts on a computer (N, /, 1–5, Esc, ?)</span>
+        </label>
+        <div class="form-actions">
+          <button id="shortcuts-show" type="button" class="secondary" data-i18n="shortcutsShow">
+            See all shortcuts
+          </button>
+        </div>
         <h3 data-i18n="featuresHeading">Features</h3>
         <p class="empty" data-i18n="featuresIntro">
           Turn off what you don't use. It disappears from every page, but nothing you saved in it is deleted: turn it
@@ -763,6 +833,11 @@
             page is open. Calendar alerts from Add to Calendar work even when this app is closed. Either way, nothing is
             sent to a server, and your assignments never leave this device. Your browser asks before showing
             notifications; you can turn them off here or in your browser's site settings.
+          </p>
+          <p class="reminders-privacy" data-i18n="badgeHelp">
+            On the home-screen app, once notifications are allowed, the icon shows how many things are overdue or due
+            today. It updates only while the app is open, so after midnight it can still show yesterday's number until
+            you open the app. Turn it off in your phone's Settings → Notifications → Deadline Radar → Badges.
           </p>
         </div>
         <h3 data-i18n="studyTimeHeading">Study time</h3>
@@ -829,6 +904,10 @@
         <p id="courses-intro" class="empty"></p>
         <ul id="course-settings" class="course-settings"></ul>
         <p id="course-settings-status" class="status" role="status"></p>
+        <div id="finished-courses-box" hidden>
+          <h3 data-i18n="finishedCoursesHeading">Finished courses</h3>
+          <ul id="finished-courses" class="insight-list"></ul>
+        </div>
 
         <h3 data-i18n="newSemesterHeading">New semester</h3>
         <p class="empty" data-i18n="newSemesterIntro">
@@ -1033,6 +1112,10 @@
           <h3 class="chart-heading" data-i18n="focusCalendarHeading">Focus time, last 4 weeks</h3>
           <p id="focus-calendar-intro" class="empty"></p>
           <ol id="focus-calendar" class="focus-calendar"></ol>
+          <h3 class="chart-heading" data-i18n="focusHoursHeading">Your focus hours</h3>
+          <p id="focus-hours-best" class="insight-headline" hidden></p>
+          <p id="focus-hours-intro" class="empty"></p>
+          <ul id="focus-hours" class="bar-chart"></ul>
         </div>
 
         <h3 class="chart-heading" data-i18n="semesterHeading">Semester at a glance</h3>
@@ -1089,6 +1172,7 @@
         <div class="calendar-header">
           <h2 id="calendar-heading">This week</h2>
           <div class="calendar-nav">
+            <button id="print-week" type="button" class="item-button" data-i18n="printWeek">Print</button>
             <button id="finals-button" type="button" class="item-button" data-feature="exams" aria-pressed="false">
               Finals
             </button>
@@ -1168,6 +1252,16 @@
       </section>
     </main>
     <nav id="tab-bar" class="tab-bar" aria-label="Pages" data-i18n-label="pages"></nav>
+    <section id="shortcut-help" class="shortcut-help" role="dialog" aria-labelledby="shortcut-help-title" hidden>
+      <h2 id="shortcut-help-title" tabindex="-1" data-i18n="shortcutsHeading">Keyboard shortcuts</h2>
+      <dl id="shortcut-list" class="shortcut-list"></dl>
+      <p class="empty" data-i18n="shortcutsNote">
+        They don't work while typing in a box. Turn them off in Settings → Keyboard shortcuts.
+      </p>
+      <div class="form-actions">
+        <button id="shortcut-help-close" type="button" data-i18n="shortcutsClose">Close</button>
+      </div>
+    </section>
     <p id="results-announcer" class="visually-hidden" role="status"></p>
     <div id="undo-bar" class="undo-bar" role="status" hidden>
       <span id="undo-message"></span>
