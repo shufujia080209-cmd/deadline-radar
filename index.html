@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-BgTNXKW5.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-DcvNzG4m.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-_JtLYMMy.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-DbAPssnP.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -169,12 +169,25 @@
         <div id="guest-exit-actions" class="form-actions">
           <button id="guest-exit" type="button" class="secondary" data-i18n="guestExit">Exit guest mode</button>
         </div>
-        <div id="guest-exit-question" class="form-actions" hidden>
-          <p id="guest-exit-text" class="delete-question"></p>
-          <button id="guest-exit-confirm" type="button" class="secondary" data-i18n="guestExitConfirm">
-            Clear and exit
-          </button>
-          <button id="guest-exit-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
+        <div id="guest-exit-question" hidden>
+          <div class="guest-feedback">
+            <p data-i18n="guestFeedbackIntro">Before you go (you can skip these): two questions for the owner.</p>
+            <label>
+              <span data-i18n="guestFeedbackConfusing">What confused you?</span>
+              <textarea id="guest-feedback-confusing" rows="2" maxlength="500"></textarea>
+            </label>
+            <label>
+              <span data-i18n="guestFeedbackChange">What would you most like changed?</span>
+              <textarea id="guest-feedback-change" rows="2" maxlength="500"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <p id="guest-exit-text" class="delete-question"></p>
+            <button id="guest-exit-confirm" type="button" class="secondary" data-i18n="guestExitConfirm">
+              Clear and exit
+            </button>
+            <button id="guest-exit-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
+          </div>
         </div>
       </aside>
       <header class="app-header">
@@ -403,6 +416,14 @@
               <button id="bulk-picture" type="button" class="secondary" data-i18n="fromPicture">From a picture…</button>
               <input id="bulk-picture-file" type="file" accept="image/*" hidden />
             </div>
+            <figure id="bulk-picture-preview" class="bulk-picture" hidden>
+              <button id="bulk-picture-zoom" type="button" aria-expanded="false">
+                <img id="bulk-picture-image" alt="The picture that was read" />
+              </button>
+              <figcaption data-i18n="pictureCheckDates">
+                Check each highlighted date against the picture. Tap the picture to make it bigger or smaller.
+              </figcaption>
+            </figure>
             <ul id="bulk-rows" class="bulk-rows" hidden></ul>
             <div class="form-actions">
               <button id="bulk-confirm" type="button" hidden></button>
@@ -784,6 +805,32 @@
           back on and it's all there.
         </p>
         <p class="empty" data-i18n="usagePrivacy">Use counts stay on this device and aren't put in backups.</p>
+        <table class="usage-table">
+          <caption id="usage-caption">
+            Use in the last 14 days, least used first
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="usageColumnFeature">Feature</th>
+              <th scope="col" data-i18n="usageColumnCount">Uses</th>
+              <th scope="col" data-i18n="usageColumnLast">Last used</th>
+            </tr>
+          </thead>
+          <tbody id="usage-rows"></tbody>
+        </table>
+        <div class="form-actions">
+          <button id="usage-copy" type="button" class="secondary" data-i18n="usageCopy">Copy use counts</button>
+        </div>
+        <textarea
+          id="usage-copy-text"
+          class="usage-copy-text"
+          rows="9"
+          readonly
+          hidden
+          aria-label="Use counts as text"
+          data-i18n-label="usageCopyText"
+        ></textarea>
+        <p id="usage-status" class="status" role="status"></p>
         <div
           id="features-quick"
           class="course-filter"
@@ -808,6 +855,17 @@
             <button id="guest-start" type="button" class="secondary" data-i18n="guestStart">Let someone try it</button>
           </div>
           <p id="guest-status" class="status" role="status"></p>
+          <h4 data-i18n="guestFeedbackHeading">Feedback from guests</h4>
+          <p id="guest-feedback-empty" class="empty" data-i18n="guestFeedbackNone">
+            No feedback yet. When someone exits guest mode, their answers show up here.
+          </p>
+          <ul id="guest-feedback-list" class="guest-feedback-list"></ul>
+          <div class="form-actions">
+            <button id="guest-feedback-copy" type="button" class="secondary" hidden data-i18n="guestFeedbackCopy">
+              Copy feedback
+            </button>
+          </div>
+          <p id="guest-feedback-status" class="status" role="status"></p>
         </div>
         <h3 data-i18n="installHeading" data-guest-hidden>Install as an app</h3>
         <div data-guest-hidden>
@@ -980,9 +1038,20 @@
         <h3 data-i18n="importAndBackup" data-guest-hidden>Import and backup</h3>
         <p class="empty" data-i18n="backupIntro" data-guest-hidden>
           Your list is saved only in this browser. Export a backup file to keep a copy, or import one to bring your list
-          back or move it to another browser.
+          back or move it to another browser. Importing first shows what's in the file, so you can also use it just to
+          check a backup.
         </p>
         <p id="last-backup" class="status" data-guest-hidden></p>
+        <p id="storage-protection" class="status" data-guest-hidden></p>
+        <p id="storage-home-screen" class="field-note" hidden data-guest-hidden data-i18n="storageHomeScreen">
+          Safer from the Home Screen: Safari clears a website's data after 7 days of using Safari without opening it,
+          but the Home Screen app counts only its own days.
+        </p>
+        <div class="form-actions" data-guest-hidden>
+          <button id="storage-ask" type="button" class="secondary" hidden data-i18n="storageAsk">
+            Ask the browser to keep my data
+          </button>
+        </div>
         <div class="form-actions" data-guest-hidden>
           <button id="export-backup" type="button" class="secondary" data-i18n="exportBackup">Export backup</button>
           <button id="import-backup" type="button" class="secondary" data-i18n="importBackup">Import backup</button>
@@ -990,6 +1059,16 @@
             Send to another device
           </button>
           <input id="import-file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <div id="backup-preview" class="backup-preview" hidden data-guest-hidden>
+          <p id="backup-preview-title" class="backup-preview-title"></p>
+          <ul id="backup-preview-lines" class="insight-list"></ul>
+          <div class="form-actions">
+            <button id="backup-preview-import" type="button" data-i18n="backupPreviewImport">Import</button>
+            <button id="backup-preview-cancel" type="button" class="secondary" data-i18n="backupPreviewCancel">
+              Don't import
+            </button>
+          </div>
         </div>
         <p id="share-backup-hint" class="empty" hidden data-guest-hidden data-i18n="shareBackupHint">
           Send to another device opens your share menu (AirDrop, Messages, Mail…) with a backup file. On the other
