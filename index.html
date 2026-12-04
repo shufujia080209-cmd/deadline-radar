@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-BujsPeoe.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CR-r1o8C.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-BgTNXKW5.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-DcvNzG4m.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -1232,6 +1232,11 @@
 
       <section id="upcoming-section">
         <h2 id="upcoming-heading" tabindex="-1" data-i18n="upcoming">Upcoming</h2>
+        <div id="selection-tools" class="selection-tools" hidden>
+          <button id="select-start" type="button" class="secondary" data-i18n="selectStart">Select</button>
+          <p id="selection-count" class="selection-count" hidden></p>
+          <button id="select-stop" type="button" class="secondary" data-i18n="selectStop" hidden>Stop selecting</button>
+        </div>
         <p id="urgency-summary" class="urgency-summary" hidden></p>
         <p id="upcoming-empty" class="empty">Nothing due. Tap Add below to add your first assignment.</p>
         <div id="sample-offer" class="sample-offer" hidden>
@@ -1252,6 +1257,11 @@
       </section>
     </main>
     <nav id="tab-bar" class="tab-bar" aria-label="Pages" data-i18n-label="pages"></nav>
+    <div id="selection-bar" class="selection-bar" role="group" aria-labelledby="selection-count" hidden>
+      <button id="select-complete" type="button" data-i18n="selectComplete">Mark done</button>
+      <button id="select-tomorrow" type="button" data-i18n="selectTomorrow">Move to tomorrow</button>
+      <button id="select-delete" type="button" data-i18n="selectDelete">Delete</button>
+    </div>
     <section id="shortcut-help" class="shortcut-help" role="dialog" aria-labelledby="shortcut-help-title" hidden>
       <h2 id="shortcut-help-title" tabindex="-1" data-i18n="shortcutsHeading">Keyboard shortcuts</h2>
       <dl id="shortcut-list" class="shortcut-list"></dl>
