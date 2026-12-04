@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-_JtLYMMy.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-DbAPssnP.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-DfyqT-mq.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-Cs3RWluM.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -1149,6 +1149,7 @@
       <section id="workload-section" hidden>
         <h2 data-i18n="dataHeading">Data</h2>
         <div id="streak" class="insight streak" data-feature="habits"></div>
+        <div id="rest-day" class="rest-day" data-feature="habits"></div>
         <div class="form-actions">
           <button
             id="summary-toggle"
@@ -1284,6 +1285,16 @@
           Add your exams (on Add, tick "It's an exam") and they show up here with their study sessions.
         </p>
       </section>
+
+      <p id="rest-day-note" class="rest-day-note" role="status" hidden>
+        <span data-i18n="restDayNote">
+          🌙 Today is a rest day: your streak won't break, and "Time to start" and "Got a few minutes?" are off until
+          tomorrow. Deadline reminders still come.
+        </span>
+        <button id="rest-day-note-undo" type="button" class="secondary" data-i18n="restTodayUndo">
+          Not resting after all
+        </button>
+      </p>
 
       <section
         id="today-plan"
