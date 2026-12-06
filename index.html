@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-DfyqT-mq.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-Cs3RWluM.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-B6oMAgKJ.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CzsLAM3L.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -167,6 +167,7 @@
           <span data-i18n="guestBannerText">Try anything. The owner's own list isn't touched.</span>
         </p>
         <div id="guest-exit-actions" class="form-actions">
+          <button id="guest-help" type="button" class="secondary" data-i18n="helpOpen">How to use</button>
           <button id="guest-exit" type="button" class="secondary" data-i18n="guestExit">Exit guest mode</button>
         </div>
         <div id="guest-exit-question" hidden>
@@ -348,6 +349,16 @@
             ✕
           </button>
         </aside>
+        <aside id="whats-new" class="install-banner whats-new" aria-labelledby="whats-new-title" hidden>
+          <div class="install-banner-text">
+            <strong id="whats-new-title" data-i18n="whatsNewTitle">New in this version</strong>
+            <ul id="whats-new-list" class="whats-new-list"></ul>
+            <div class="form-actions">
+              <button id="whats-new-done" type="button" class="secondary" data-i18n="whatsNewDone">Got it</button>
+              <button id="whats-new-help" type="button" class="secondary" data-i18n="helpOpen">How to use</button>
+            </div>
+          </div>
+        </aside>
       </div>
 
       <aside id="sample-banner" class="install-banner" aria-labelledby="sample-banner-title" hidden>
@@ -484,6 +495,23 @@
               <input id="high-priority" name="high-priority" type="checkbox" />
               <span data-i18n="highPriority">High priority</span>
             </label>
+            <div class="tag-field">
+              <span id="tags-heading" class="tag-heading" data-i18n="tagsOptional">Tags (optional)</span>
+              <div id="tag-choices" class="course-filter" role="group" aria-labelledby="tags-heading"></div>
+              <div class="tag-new">
+                <input
+                  id="new-tag"
+                  type="text"
+                  autocomplete="off"
+                  maxlength="20"
+                  aria-labelledby="tags-heading"
+                  placeholder="New tag, like To print"
+                  data-i18n-placeholder="newTagPlaceholder"
+                />
+                <button id="add-tag" type="button" class="secondary" data-i18n="addTag">Add tag</button>
+              </div>
+              <p id="tag-note" class="field-note" aria-live="polite"></p>
+            </div>
             <label>
               <span data-i18n="estimateOptional">Estimated time in hours (optional)</span>
               <input
@@ -773,6 +801,9 @@
 
       <section id="settings-page" class="settings" hidden>
         <h2 data-i18n="settings">Settings</h2>
+        <div class="form-actions">
+          <button id="settings-help" type="button" class="secondary" data-i18n="helpOpen">How to use</button>
+        </div>
         <h3 data-i18n="appearance">Appearance</h3>
         <div id="language-choice" class="course-filter" role="group" aria-label="Language · 语言"></div>
         <div
@@ -1054,6 +1085,7 @@
         </div>
         <div class="form-actions" data-guest-hidden>
           <button id="export-backup" type="button" class="secondary" data-i18n="exportBackup">Export backup</button>
+          <button id="export-table" type="button" class="secondary" data-i18n="exportTable">Export table (.csv)</button>
           <button id="import-backup" type="button" class="secondary" data-i18n="importBackup">Import backup</button>
           <button id="share-backup" type="button" class="secondary" hidden data-i18n="shareBackup">
             Send to another device
@@ -1070,6 +1102,10 @@
             </button>
           </div>
         </div>
+        <p class="field-note" data-guest-hidden data-i18n="exportTableNote">
+          Export table makes a .csv file for Excel, Numbers or Google Sheets, one row per assignment. It's only for
+          looking at; to keep a copy you can bring back, use Export backup.
+        </p>
         <p id="share-backup-hint" class="empty" hidden data-guest-hidden data-i18n="shareBackupHint">
           Send to another device opens your share menu (AirDrop, Messages, Mail…) with a backup file. On the other
           device, open this site and use Import backup.
@@ -1122,7 +1158,7 @@
             type="button"
             class="secondary"
             aria-expanded="false"
-            aria-controls="course-filter status-filter"
+            aria-controls="course-filter status-filter tag-filter"
           >
             Filter
           </button>
@@ -1143,6 +1179,14 @@
         role="group"
         aria-label="Show assignments that are"
         data-i18n-label="statusFilterLabel"
+        hidden
+      ></div>
+      <div
+        id="tag-filter"
+        class="course-filter"
+        role="group"
+        aria-label="Show assignments tagged"
+        data-i18n-label="tagFilterLabel"
         hidden
       ></div>
 
@@ -1352,6 +1396,16 @@
       <button id="select-tomorrow" type="button" data-i18n="selectTomorrow">Move to tomorrow</button>
       <button id="select-delete" type="button" data-i18n="selectDelete">Delete</button>
     </div>
+    <section id="how-to-use" class="shortcut-help how-to-use" role="dialog" aria-labelledby="how-to-use-title" hidden>
+      <h2 id="how-to-use-title" tabindex="-1" data-i18n="helpTitle">How to use Deadline Radar</h2>
+      <p class="empty" data-i18n="helpIntro">
+        What each page is for. Parts you've turned off in Settings → Features aren't listed.
+      </p>
+      <div id="how-to-use-sections"></div>
+      <div class="form-actions">
+        <button id="how-to-use-close" type="button" data-i18n="helpClose">Close</button>
+      </div>
+    </section>
     <section id="shortcut-help" class="shortcut-help" role="dialog" aria-labelledby="shortcut-help-title" hidden>
       <h2 id="shortcut-help-title" tabindex="-1" data-i18n="shortcutsHeading">Keyboard shortcuts</h2>
       <dl id="shortcut-list" class="shortcut-list"></dl>
