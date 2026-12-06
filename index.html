@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-B6oMAgKJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CzsLAM3L.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-BD0hPjdL.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-CfBhIuuF.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -532,6 +532,19 @@
               <span data-i18n="plannedDayOptional">Day you plan to work on it (optional)</span>
               <input id="planned-day" name="planned-day" type="date" />
             </label>
+            <fieldset class="time-block">
+              <legend data-i18n="plannedTimeOptional">Time to work on it (optional)</legend>
+              <div class="fields">
+                <label>
+                  <span data-i18n="plannedFrom">From</span>
+                  <input id="planned-start" name="planned-start" type="time" />
+                </label>
+                <label>
+                  <span data-i18n="plannedTo">To</span>
+                  <input id="planned-end" name="planned-end" type="time" />
+                </label>
+              </div>
+            </fieldset>
             <label>
               <span data-i18n="firstStepOptional">First small step (optional)</span>
               <input
@@ -914,7 +927,8 @@
           </button>
           <p class="reminders-privacy" data-i18n="addToCalendarHelp">
             Puts your upcoming assignments in your phone's own calendar, each with an alert 1 hour before it's due, so
-            you're reminded even when this app is closed. After you change an assignment, add them again.
+            you're reminded even when this app is closed. Times you planned to work on something go in too, with an
+            alert 10 minutes before. After you change an assignment, add them again.
           </p>
           <p id="calendar-export-status" class="status" role="status"></p>
           <p class="reminders-privacy" data-i18n="remindersPrivacy">
