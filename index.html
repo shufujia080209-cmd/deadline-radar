@@ -15,8 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/deadline-radar/assets/index-DVvp-cMA.js"></script>
-    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-DLyDVTnT.css">
+    <script type="module" crossorigin src="/deadline-radar/assets/index-Ba0JzIgK.js"></script>
+    <link rel="stylesheet" crossorigin href="/deadline-radar/assets/index-S4fAw7YE.css">
   </head>
   <body>
     <!-- The focus timer floats over every page; tapping it opens focus mode. It can be dragged aside. -->
@@ -250,6 +250,23 @@
             class="icon-button"
             aria-label="Hide this warning for today"
             data-i18n-label="closeTimeWarning"
+          >
+            ✕
+          </button>
+        </aside>
+
+        <aside id="block-now" class="install-banner block-now" aria-labelledby="block-now-title" hidden>
+          <div class="install-banner-text">
+            <strong id="block-now-title"></strong>
+            <p id="block-now-text"></p>
+            <button id="block-now-focus" type="button"></button>
+          </div>
+          <button
+            id="block-now-close"
+            type="button"
+            class="icon-button"
+            aria-label="Hide this reminder for this time block"
+            data-i18n-label="closeBlockNow"
           >
             ✕
           </button>
@@ -548,7 +565,18 @@
                 <p id="free-slot-text" class="status"></p>
                 <button id="free-slot-use" type="button" class="secondary"></button>
               </div>
+              <div id="more-blocks" class="more-blocks"></div>
+              <button id="add-block" type="button" class="secondary add-block" data-i18n="addBlock" hidden>
+                + Add another time
+              </button>
             </fieldset>
+            <label id="hidden-until-label" hidden>
+              <span data-i18n="hiddenUntilOptional">Hide from the list until (optional)</span>
+              <input id="hidden-until" name="hidden-until" type="date" aria-describedby="hidden-until-hint" />
+              <small id="hidden-until-hint" class="field-hint" data-i18n="hiddenUntilHint">
+                For work you can't start yet. It comes back that morning, or the day before it's due if that's sooner.
+              </small>
+            </label>
             <label>
               <span data-i18n="firstStepOptional">First small step (optional)</span>
               <input
@@ -1314,6 +1342,9 @@
         <div class="calendar-header">
           <h2 id="calendar-heading">This week</h2>
           <div class="calendar-nav">
+            <button id="plan-week" type="button" class="item-button" aria-expanded="false" data-i18n="planWeek">
+              Plan the week
+            </button>
             <button id="print-week" type="button" class="item-button" data-i18n="printWeek">Print</button>
             <button id="finals-button" type="button" class="item-button" data-feature="exams" aria-pressed="false">
               Finals
@@ -1339,6 +1370,15 @@
             >
               Next ›
             </button>
+          </div>
+        </div>
+        <div id="plan-week-panel" class="plan-week" hidden>
+          <h3 id="plan-week-title" tabindex="-1"></h3>
+          <p id="plan-week-intro" class="empty"></p>
+          <ul id="plan-week-list" class="plan-week-list"></ul>
+          <div class="plan-week-actions">
+            <button id="plan-week-save" type="button"></button>
+            <button id="plan-week-cancel" type="button" class="secondary" data-i18n="cancel">Cancel</button>
           </div>
         </div>
         <ol id="week-grid" class="week-grid"></ol>
@@ -1390,6 +1430,10 @@
           <button id="select-stop" type="button" class="secondary" data-i18n="selectStop" hidden>Stop selecting</button>
         </div>
         <p id="urgency-summary" class="urgency-summary" hidden></p>
+        <div id="hidden-line" class="hidden-line" hidden>
+          <p id="hidden-line-text"></p>
+          <button id="hidden-toggle" type="button" class="item-button" aria-expanded="false"></button>
+        </div>
         <p id="upcoming-empty" class="empty">Nothing due. Tap Add below to add your first assignment.</p>
         <div id="sample-offer" class="sample-offer" hidden>
           <p data-i18n="appIntro">
